@@ -131,14 +131,17 @@ and the final NetCDF files are saved in `publication/netcdf/`.
 Publication inventories and validation summaries are also
 generated automatically.
 
-### 4. Generate overview figures
+### 4. Dataset visualization
 
-After generating the NetCDF files, run:
+The processing workflow automatically generates spatial and
+temporal overview figures and repeat-coverage statistics
+in `figures/`.
+
+The figures can also be regenerated independently by running:
 
     A08_plot_dataset
 
-The visualization script requires only the NetCDF files.
-The figures and repeat-coverage statistics are saved in `figures/`.
+This script requires only the NetCDF files.
 
 ## Repository structure
 
@@ -182,7 +185,7 @@ automatically and are not included in the repository.
 | `A05_publication_metadata.m` | Preparation of survey and publication metadata |
 | `A06_export_netcdf.m` | Lossless NetCDF export and numerical verification |
 | `A07_validate_netcdf.m` | Dataset validation and SHA-256 checksum generation |
-| `A08_plot_dataset.m` | Optional spatial and temporal dataset visualization |
+| `A08_plot_dataset.m` | Spatial and temporal dataset visualization |
 | `compare_reference.m` | Optional numerical comparison with reference NetCDF files |
 
 ## Processing methodology

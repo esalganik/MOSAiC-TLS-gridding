@@ -11,8 +11,6 @@ A03_grid_elevations(repoDir,cfg.dataDir);
 A04_vertical_reference(repoDir,cfg.dataDir);
 A05_publication_metadata(repoDir);
 A06_export_netcdf(repoDir);
-A07_validate_netcdf(repoDir,cfg.overviewFigures);
-if strlength(string(cfg.referenceNetCDFDir))>0
-    compare_reference(repoDir,cfg.referenceNetCDFDir);
-end
+A07_validate_netcdf(repoDir,false);
+A08_plot_dataset(repoDir);
 fprintf('Workflow complete. NetCDF files: %s\n',fullfile(repoDir,'publication','netcdf'));

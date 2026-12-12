@@ -11,7 +11,8 @@ function A08_plot_dataset(repoDir)
 %   3. Spatial repeat coverage for ROV and Snow1
 %
 % Original coordinates and elevations are not modified.
-% Median subtraction is used for visualization only.
+% February-referenced elevations are displayed where
+% reference coefficients are available.
 %
 % Repeat coverage is evaluated in the original registered
 % coordinate frames. It does not imply perfect alignment
@@ -29,7 +30,7 @@ end
 
 ncDir = fullfile(repoDir,'publication','netcdf');
 
-figDir = fullfile(repoDir,'figures','A08');
+figDir = fullfile(repoDir,'figures');
 
 if ~isfolder(figDir)
     mkdir(figDir);
@@ -57,27 +58,6 @@ elevationCmap = parula(256);
 coverageCmap = parula(256);
 dateCmap = parula(256);
 spanCmap = parula(256);
-
-% Use scientific colormaps if available.
-
-if exist('crameri','file')==2
-
-    try
-
-        elevationCmap = crameri('batlow',256);
-        coverageCmap = crameri('batlow',256);
-        dateCmap = crameri('batlow',256);
-        spanCmap = crameri('batlow',256);
-
-    catch
-
-        % Built-in MATLAB colormaps remain available.
-
-    end
-
-end
-
-fprintf('MOSAiC TLS dataset visualization\n\n');
 
 %% 2. Read NetCDF survey inventory
 
