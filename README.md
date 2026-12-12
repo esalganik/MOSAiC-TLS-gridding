@@ -1,41 +1,402 @@
-# MOSAiC TLS gridded elevation — reproducibility workflow
 
-This MATLAB workflow converts the downloaded, registered MOSAiC TLS archive into 47 losslessly compressed 0.5 m NetCDF4 survey products (45 unique registered acquisition sets). The input archive is described in Clemens-Sewall et al. (2024), [Scientific Data](https://doi.org/10.1038/s41597-023-02882-w); the input download path is [the original archive](https://arcticdata.io/data/10.18739/A26688K9D/mosaic_lidar_archive/). The survey positions are transcribed from Table B.1 of Clemens-Sewall's thesis; reflector heights are from Table 2 of the data paper. The source archive is not bundled. The existing output metadata use DOI 10.18739/A26688K9D; the supplied newer metadata record 10.18739/A20863712 should be reconciled with the archive version before release. See the upstream record for its citation and terms.
+# MOSAiC TLS gridded surface elevations
 
-## Run
+## Overview
 
-1. Download/extract the original archive, preserving the area/project/scan directories (e.g. `D:/TLS/ROV/mosaic_...RiSCAN/npyfiles_archive/ScanPos001/Points.npy`). The workflow assumes the full archive used in the original validation; it does not download the archive or perform remote file-size verification. Required inputs include NPY points, classifications and transforms, the LAS filenames (for acquisition timestamps), tiepoints CSV and SOP DAT files.
-2. Use desktop MATLAB (a modern release supporting string arrays, NetCDF4, and Java; the minimum release has not been tested). Set `cfg.dataDir` in `config.m`. No Mapping Toolbox or Python is required for the mandatory workflow.
-3. Set `cfg.referenceNetCDFDir` to the original validated `TLS_full/publication/netcdf` directory for the first reproducibility test. Leave blank for subsequent standalone runs.
-4. Run `run_all` in MATLAB. Outputs are placed in `processed/` and `publication/netcdf/`. Optional overview figures are disabled by default. A fresh output directory is recommended; the gridding stage overwrites its intermediate grids, and export reuses only files passing its checks. Do not point the reference directory at the new output.
+This repository provides a reproducible MATLAB workflow for generating
+0.5 m gridded surface elevations from terrestrial laser scanning (TLS)
+observations of Arctic sea ice acquired during the MOSAiC expedition
+between October 2019 and May 2020.
 
-## Mandatory stages
+The workflow converts the original registered TLS point clouds into
+47 losslessly compressed NetCDF4 files representing 45 distinct
+acquisition sets.
 
-| File | Purpose |
+The original TLS observations are described in
+[Clemens-Sewall et al. (2024), Scientific Data](https://doi.org/10.1038/s41597-023-02882-w).
+
+The original point-cloud archive is available from the
+[Arctic Data Center](https://arcticdata.io/data/10.18739/A26688K9D/mosaic_lidar_archive/).
+
+## Dataset overview
+
+| Parameter | Value |
+|---|---:|
+| Observation period | October 2019 – May 2020 |
+| Grid resolution | 0.5 m |
+| Survey products | 47 |
+| Distinct acquisition sets | 45 |
+| Registered scan entries | 304 |
+| Distinct registered scans | 276 |
+| Accepted TLS points | 5.176 billion |
+| Observed grid cells | 38.064 million |
+| Summed observed survey area | 9.516 km² |
+| Original archive size | 372 GB |
+| Compressed gridded dataset size | 243 MB |
+| Output format | NetCDF4 |
+
+The summed observed area and accepted point count include repeated
+observations and products retained in different registration frames.
+
+## Spatial and temporal coverage
+
+### Spatial overview
+
+![Spatial overview](figures/TLS_spatial_overview.png)
+
+Representative surface elevation maps of the ROV/Snow2, Snow1 and RS
+survey areas. Original local coordinate systems are preserved.
+February-referenced elevations are shown where approximate vertical
+references are available.
+
+### Temporal overview
+
+![Temporal overview](figures/TLS_temporal_overview.png)
+
+Temporal distribution of TLS surveys and observed area per survey.
+
+### Spatial repeat coverage
+
+![Spatial repeat coverage](figures/TLS_spatial_repeat_coverage.png)
+
+Spatial distribution of the number of surveys, first and last
+observation dates, and observation spans within the ROV/Snow2
+and Snow1 coordinate frames.
+
+Repeat coverage represents overlapping observations in the original
+registered coordinate systems. It does not necessarily imply
+continuous observations, perfect temporal registration, or absence
+of sea-ice deformation.
+
+## Requirements
+
+- MATLAB with NetCDF4 and Java support.
+- Original MOSAiC TLS archive downloaded from the Arctic Data Center.
+- Sufficient disk space for the original archive and intermediate
+  processing results.
+
+No external MATLAB packages, Mapping Toolbox, or Python installation
+are required for the main processing workflow.
+
+The minimum supported MATLAB release has not been established.
+
+## Usage
+
+### 1. Download the original TLS archive
+
+Download the original archive and preserve its directory structure,
+including the survey area, project and scan directories.
+
+For example:
+
+    TLS/
+        ROV/
+        Snow1/
+        RS/
+        MET/
+
+Required input files include the original NPY point coordinates,
+point classifications, registration transformations, LAS files
+used for acquisition timestamp extraction, reflector tiepoint
+CSV files and scanner transformation DAT files.
+
+The original archive is not included in this repository.
+Automatic downloading and remote file-size verification are
+not part of the processing workflow.
+
+### 2. Configure the input directory
+
+Open `config.m` and specify the location of the downloaded archive:
+
+    cfg.dataDir = 'D:\TLS';
+
+For standalone processing, leave the optional reference NetCDF
+directory empty:
+
+    cfg.referenceNetCDFDir = '';
+
+A reference directory can optionally be specified to compare
+the generated NetCDF files with an existing dataset.
+
+### 3. Run the processing workflow
+
+Navigate to the repository directory in MATLAB and run:
+
+    run_all
+
+All required processing stages are executed automatically.
+Intermediate processing results are saved in `processed/`,
+and the final NetCDF files are saved in `publication/netcdf/`.
+
+Publication inventories and validation summaries are also
+generated automatically.
+
+### 4. Generate overview figures
+
+After generating the NetCDF files, run:
+
+    A08_plot_dataset
+
+The visualization script requires only the NetCDF files.
+The figures and repeat-coverage statistics are saved in `figures/`.
+
+## Repository structure
+
+    MOSAiC-TLS-gridding/
+        run_all.m
+        config.m
+        A01_inventory.m
+        A02_duplicate_acquisitions.m
+        A03_grid_elevations.m
+        A04_vertical_reference.m
+        A05_publication_metadata.m
+        A06_export_netcdf.m
+        A07_validate_netcdf.m
+        A08_plot_dataset.m
+        compare_reference.m
+        private/
+        examples/
+        figures/
+        README.md
+        .gitignore
+
+The `private/` directory contains auxiliary functions required
+for vertical reference reconstruction.
+
+The `examples/` directory contains MATLAB and Python examples
+for reading the published NetCDF files.
+
+The `processed/` and `publication/` directories are created
+automatically and are not included in the repository.
+
+## Processing workflow
+
+| Script | Description |
 |---|---|
-| A01_inventory.m | Original inventory plus header-only transformation extraction |
-| A02_duplicate_acquisitions.m | Original duplicate-point-file hashing and registration comparison |
-| A03_grid_elevations.m | Single-pass gridding; replaces original A03 and A13 |
-| A04_vertical_reference.m | Calls two private reference reconstruction functions derived from A11 and A11b |
-| A05_publication_metadata.m | Survey locations, timestamps, identifiers, reference coefficients |
-| A06_export_netcdf.m | Lossless export and immediate read-back |
-| A07_validate_netcdf.m | Full numerical/metadata validation and SHA-256 manifest |
-| compare_reference.m | Optional exact comparison against previous NetCDF release |
+| `run_all.m` | Execution of the complete processing workflow |
+| `config.m` | Processing configuration and input directory |
+| `A01_inventory.m` | Archive inventory and registration metadata extraction |
+| `A02_duplicate_acquisitions.m` | Identification of shared acquisitions and comparison of registration frames |
+| `A03_grid_elevations.m` | Single-pass gridding of registered TLS point clouds |
+| `A04_vertical_reference.m` | Reconstruction of approximate February vertical reference planes |
+| `A05_publication_metadata.m` | Preparation of survey and publication metadata |
+| `A06_export_netcdf.m` | Lossless NetCDF export and numerical verification |
+| `A07_validate_netcdf.m` | Dataset validation and SHA-256 checksum generation |
+| `A08_plot_dataset.m` | Optional spatial and temporal dataset visualization |
+| `compare_reference.m` | Optional numerical comparison with reference NetCDF files |
 
-## Scientific settings
+## Processing methodology
 
-Class 0, finite points, scanner-local 3-D range <=200 m, original archived transformation (`Rz*Rx*Ry`, angles converted through degrees as in the original workflow). Grid centers at multiples of 0.5 m, nearest-cell binning, 2 million point chunks. Each scan contributes its arithmetic mean to each occupied cell; final elevation is the mean of contributing scan means. Between-scan sample SD is available only for two or more scans. No interpolation, new registration, or elevation-to-freeboard correction is applied. The conservative initial bounds are cropped to occupied cells. The alternative point-weighted elevation, scanner range arrays and other exploratory diagnostics are not generated in the main workflow.
+### Point-cloud filtering and registration
 
-## Outputs
+Only finite points with classification 0 and a scanner-local
+three-dimensional range of up to 200 m are retained.
 
-Each NetCDF file contains `x`, `y`, `elevation`, `point_count`, `scan_count`, `scan_elevation_std`. Coordinates are local ice-fixed meters, not georeferenced eastings/northings. Elevations and SD are float32, counts uint32/uint16, coordinates float64. Grid arrays are `(y,x)` for Python, `(x,y)` in MATLAB `ncread`. Missing floating values are NaN; counts are zero for unobserved cells. Compression is lossless NetCDF4 deflate 5 with shuffle. See `examples/`.
+The original archived scan transformations are applied using
+the rotation convention `Rz * Rx * Ry`.
 
-The 6 December and 6 February acquisitions are retained in both registration frames with shared acquisition IDs. MET is excluded because its two scans lack archived registration. Survey positions have two decimal places and are not cell-level GPS coordinates. Time zone of the original timestamps is unconfirmed. The fixed February reference planes in ROV and Snow1 are provisional; do not interpret them as independently validated contemporaneous freeboard. Reference conversion is optional and does not change elevations. Between-scan SD measures agreement, not absolute accuracy. Surface returns may include installations.
+No additional spatial registration or modification of the
+original coordinate systems is performed.
 
-## Reproducibility status
+### Gridding
 
-This refactored code was derived from the validated development scripts, but has not been executed against the full raw archive in MATLAB. The original workflow produced 47 files (242.6 MB), 304 registered scan entries, 276 distinct scans and 5.176 billion accepted points. The new workflow must pass `compare_reference` against those files before release. Binary hashes can differ because of processing-history metadata or NetCDF library versions; scientific arrays and scientific attributes must match exactly. Original A04, A06–A10, A11c–A12 are exploratory/validation scripts and are not needed to generate NetCDF files. Preserve the original development repository for those analyses and the data paper. Do not claim that the simplified workflow reproduces the reference until tested.
+The registered point clouds are rasterized onto a regular
+0.5 m grid, with grid-cell centers located at integer
+multiples of 0.5 m.
 
-## Before public release
+Points are assigned to their nearest grid cell. For each
+individual scan, the arithmetic mean elevation is calculated
+within each occupied cell.
 
-Confirm timestamp time zones, vertical reference interpretation, source dataset version/DOI and author-approved software license/citation. This package is a publication candidate, not an already licensed release. No author or license has been assigned without approval.
+The final grid-cell elevation is calculated as the arithmetic
+mean of the contributing scan mean elevations, giving equal
+weight to each contributing scan.
+
+The sample standard deviation of individual scan mean
+elevations is calculated where at least two scans contribute
+to a grid cell.
+
+No spatial interpolation or gap filling is performed.
+Unobserved grid cells remain empty.
+
+### Vertical reference
+
+Original registered elevations are retained in all NetCDF files.
+
+Approximate February vertical reference planes are reconstructed
+for the ROV/Snow2 and Snow1 coordinate frames using archived
+registration information and reflector heights published in
+Table 2 of Clemens-Sewall et al. (2024).
+
+Where available, the reference coefficients are included
+as NetCDF global attributes.
+
+February-referenced elevation can be calculated as:
+
+    F_reference = elevation - (a + b*x + c*y)
+
+where:
+
+- `a` is `reference_offset_m`;
+- `b` is `reference_gradient_x_m_per_m`;
+- `c` is `reference_gradient_y_m_per_m`.
+
+These reference planes are provisional. Their applicability
+to other survey dates has not been independently validated.
+February-referenced elevation should therefore not be
+interpreted as validated contemporaneous total freeboard.
+
+No vertical reference correction is applied to the stored
+elevation arrays.
+
+## NetCDF file format
+
+Each survey product is stored in a separate NetCDF4 file.
+
+### Variables
+
+| Variable | Description | Units | Data type |
+|---|---|---|---|
+| `x` | Local ice-fixed x coordinate | m | float64 |
+| `y` | Local ice-fixed y coordinate | m | float64 |
+| `elevation` | Equal-scan-weighted surface elevation | m | float32 |
+| `point_count` | Number of contributing TLS points | 1 | uint32 |
+| `scan_count` | Number of contributing TLS scans | 1 | uint16 |
+| `scan_elevation_std` | Sample standard deviation of individual scan mean elevations | m | float32 |
+
+The coordinates represent original local ice-fixed coordinate
+systems rather than geographically referenced eastings
+and northings.
+
+Two-dimensional variables are stored in `(y, x)` order for
+conventional NetCDF and Python readers. MATLAB `ncread`
+returns these variables in `(x, y)` order.
+
+Unobserved elevations are represented by NaN, and count
+variables are zero in unobserved cells.
+
+The `scan_elevation_std` variable is NaN where fewer than
+two scans contribute.
+
+### Metadata
+
+Each NetCDF file includes global attributes describing:
+
+- Dataset title, authors, affiliations and contact information.
+- Survey identifiers, acquisition dates and approximate locations.
+- Original project and registration coordinate frame.
+- Gridding methodology and point-cloud filtering.
+- Survey coverage and sampling statistics.
+- Shared acquisitions.
+- Approximate February vertical references, where available.
+- Source dataset and associated publication.
+- Processing history and scientific limitations.
+
+Approximate survey locations are transcribed from Table B.1
+of the original TLS investigator's doctoral thesis.
+
+### Compression
+
+NetCDF files use lossless deflate compression with compression
+level 5 and byte shuffling.
+
+No lossy compression or numerical quantization is applied
+during NetCDF export.
+
+## Shared acquisitions and excluded observations
+
+The surveys acquired on 6 December 2019 and 6 February 2020
+are available in both the ROV/Snow2 and Snow1 registration
+frames.
+
+Both versions are retained as separate survey products,
+with shared acquisition identifiers allowing users to identify
+the corresponding observations.
+
+The MET survey is excluded because its two scans do not
+have the required archived registration transformations.
+
+## Dataset validation
+
+The complete processing workflow was successfully executed
+against the original 372 GB TLS archive in MATLAB.
+
+All 47 resulting NetCDF files passed:
+
+- File inventory and structural validation.
+- Exact numerical comparison with intermediate grids.
+- Coordinate and missing-value consistency checks.
+- Point count and scan count validation.
+- Between-scan standard deviation validation.
+- Metadata validation.
+- Sampling consistency checks.
+- Compression checks.
+- Shared acquisition consistency checks.
+
+SHA-256 checksums are generated for every NetCDF file.
+
+The optional `compare_reference.m` function allows numerical
+reproducibility to be assessed against an existing set of
+reference NetCDF files.
+
+## Scientific limitations
+
+- Individual grid cells are not geographically referenced.
+- Survey-level geographic positions are approximate.
+- The time zone of the original acquisition timestamps
+  has not been independently confirmed.
+- The original temporal registration is preserved and may
+  contain residual alignment errors.
+- Spatial overlap does not necessarily indicate observations
+  of the same undeformed physical ice surface.
+- Surface returns may include poles, equipment and other
+  installations.
+- Between-scan elevation standard deviation characterizes
+  local agreement between contributing scans and is not
+  an estimate of absolute elevation uncertainty.
+- The reconstructed February vertical references are
+  approximate and do not provide independently validated
+  contemporaneous freeboard.
+
+## Authors
+
+**Evgenii Salganik**
+
+Alfred Wegener Institute, Helmholtz Centre for Polar and
+Marine Research, Bremerhaven, Germany.
+
+Email: evgenii.salganik@awi.de
+
+**David Clemens-Sewall**
+
+Institute of Arctic and Alpine Research (INSTAAR),
+University of Colorado Boulder, Boulder, Colorado, USA.
+
+Email: David.Clemens-Sewall@colorado.edu
+
+## Acknowledgements
+
+We acknowledge the original TLS data contributors and all
+participants of the Multidisciplinary drifting Observatory
+for the Study of Arctic Climate (MOSAiC) expedition for
+their contributions to the collection of the original
+observations.
+
+## References and data availability
+
+- Clemens-Sewall et al. (2024). Original MOSAiC terrestrial
+  laser scanning data publication.
+  [Scientific Data](https://doi.org/10.1038/s41597-023-02882-w).
+
+- Original MOSAiC TLS point-cloud archive.
+  [Arctic Data Center](https://arcticdata.io/data/10.18739/A26688K9D/mosaic_lidar_archive/).
+
+The gridded NetCDF dataset is intended for publication
+in a separate data repository.
+
+## License
+
+The software license will be specified before public release.
+
+The original TLS observations remain subject to the terms
+of their original data publication.
