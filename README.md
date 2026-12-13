@@ -82,7 +82,7 @@ No additional registration, interpolation or gap filling is applied.
 
 ## Vertical reference
 
-Original registered elevations are preserved. Approximate February vertical reference planes are provided as metadata for the ROV/Snow2 and Snow1 coordinate frames.
+Original registered elevations are preserved. Approximate February reference planes for ROV/Snow2 (4 February) and Snow1 (6 February) are reconstructed using reflector heights from Table 2 of [Clemens-Sewall et al. (2024)](https://doi.org/10.1038/s41597-023-02882-w). The original reference is the surface of a recently frozen lead, approximating the sea surface.
 
 February-referenced elevation can be calculated as:
 
@@ -92,7 +92,7 @@ F = elevation - (a + b*x + c*y)
 
 The coefficients are stored as `reference_offset_m`, `reference_gradient_x_m_per_m` and `reference_gradient_y_m_per_m`.
 
-These references are provisional and do not provide independently validated absolute freeboard. Temporal comparisons may be affected by registration uncertainties and sea-ice deformation.
+These fixed references do not provide independently validated absolute freeboard for individual survey dates. Temporal comparisons may be affected by registration uncertainties and sea-ice deformation, particularly in Snow1, where fine-scale vertical alignment was not applied.
 
 ## Validation
 
