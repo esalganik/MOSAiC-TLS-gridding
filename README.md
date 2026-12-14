@@ -44,7 +44,7 @@ The workflow generates intermediate results in `processed/`, NetCDF files in `pu
 
 MATLAB and Python examples for reading the NetCDF files are provided in `examples/`.
 
-Overview figures can be regenerated independently using `A08_plot_dataset.m`.
+Overview figures can be regenerated independently using `A08_plot_dataset.m`, with bundled [cmocean colormaps](https://doi.org/10.5670/oceanog.2016.66).
 
 ## Processing workflow
 

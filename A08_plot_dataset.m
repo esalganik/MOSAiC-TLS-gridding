@@ -18,7 +18,7 @@ function A08_plot_dataset(repoDir)
 % coordinate frames. It does not imply perfect alignment
 % or continuous observation of the same physical ice.
 %
-% No Mapping Toolbox or external colormaps required.
+% Uses bundled cmocean colormaps (Thyng et al., 2016).
 
 %% 1. Configuration
 
@@ -54,10 +54,15 @@ colors = [
 
 elevationLimits = [0 2];
 
-elevationCmap = parula(256);
-coverageCmap = parula(256);
-dateCmap = parula(256);
-spanCmap = parula(256);
+% elevationCmap = parula(256);
+% coverageCmap = parula(256);
+% dateCmap = parula(256);
+% spanCmap = parula(256);
+
+elevationCmap = cmocean('thermal',256);
+coverageCmap = cmocean('haline',256);
+dateCmap = cmocean('thermal',256);
+spanCmap = cmocean('haline',256);
 
 %% 2. Read NetCDF survey inventory
 
@@ -403,6 +408,9 @@ hold(ax2,'on');
 
 maxArea = max(T.ObservedArea_km2);
 
+timeOrigin = datetime(2019,10,1);
+T.Day = days(T.Date-timeOrigin);
+
 for a = 1:numel(areas)
 
     A = T(T.Area==areas(a),:);
@@ -411,21 +419,19 @@ for a = 1:numel(areas)
         continue
     end
 
-    % Marker area proportional to observed area,
-    % with a small minimum for visibility.
+    % Constant marker size for all surveys.
 
-    markerSize = 15 + ...
-        130*A.ObservedArea_km2/maxArea;
+    markerSize = 60;
 
     % Thin lines indicate the first-to-last
     % acquisition interval, not continuous coverage.
 
-    plot(ax1,[min(A.Date) max(A.Date)], ...
+    plot(ax1,[min(A.Day) max(A.Day)], ...
         [a a],'-', ...
         'Color',0.65+0.35*colors(a,:), ...
         'LineWidth',2);
 
-    scatter(ax1,A.Date, ...
+    scatter(ax1,A.Day, ...
         repmat(a,height(A),1), ...
         markerSize,colors(a,:), ...
         'filled', ...
@@ -434,7 +440,7 @@ for a = 1:numel(areas)
 
     % Individual survey areas, without interpolation.
 
-    scatter(ax2,A.Date,A.ObservedArea_km2, ...
+    scatter(ax2,A.Day,A.ObservedArea_km2, ...
         40,colors(a,:), ...
         'filled', ...
         'DisplayName',char(areaLabels(a)));
@@ -469,20 +475,22 @@ legend(ax2, ...
 
 linkaxes([ax1 ax2],'x');
 
-xlim(ax1,[firstDate-days(7),lastDate+days(7)]);
+monthDates = datetime(2019,10,1): ...
+    calmonths(1):datetime(2020,5,1);
 
-monthTicks = ...
-    dateshift(firstDate,'start','month'): ...
-    calmonths(1): ...
-    dateshift(lastDate,'end','month');
+monthDays = days(monthDates-timeOrigin);
 
-xticks(ax1,monthTicks);
+monthLabels = cellstr(string(monthDates,'MMM yyyy'));
 
-xticks(ax2,monthTicks);
+xlim(ax1,[0 days(lastDate-timeOrigin)+7]);
 
-xtickformat(ax2,'MMM yyyy');
+xticks(ax1,monthDays);
+xticks(ax2,monthDays);
 
-ax1.XTickLabel = [];
+xticklabels(ax1,{});
+xticklabels(ax2,monthLabels);
+
+xtickangle(ax2,0);
 
 formatAxis_local(ax1,fontSize);
 
