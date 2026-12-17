@@ -60,6 +60,10 @@ coordinateTolerance_m = 1e-8;
 
 makeChecksums = true;
 
+if nargin < 2
+    overviewFigures = false;
+end
+
 makeFigures = overviewFigures;
 
 keepFiguresOpen = false;
